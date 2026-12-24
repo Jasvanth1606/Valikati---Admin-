@@ -4,6 +4,7 @@ import { API_BASE_URL } from '../utils/api';
 
 const defaults = {
   enabled: false,
+  mode: 'three_skips',
   android: { enabled: false, version: '', build: 0, url: '' },
   ios: { enabled: false, version: '', build: 0, url: '' },
   messageTa: '', messageEn: '',
@@ -34,9 +35,14 @@ export function AppUpdatesEditor({ raw, onSaved }: { raw: string; onSaved: () =>
   }
   return <form onSubmit={publish} className="bg-white border rounded-xl p-6 space-y-5">
     <h3 className="font-semibold">App updates</h3>
-    <p className="text-sm text-gray-500">Older app versions show an update prompt. Each device can skip three times per release. The next prompt requires Confirm update. Publish after the release is available at its update link. Web and desktop are excluded.</p>
+    <p className="text-sm text-gray-500">Older app versions show an update prompt. Choose an immediate required update or allow three skips per device per release. Publish after the release is available at its update link. Web and desktop are excluded.</p>
     <fieldset disabled={busy || !valid} className="space-y-5">
       <label className="flex gap-2 items-center"><input type="checkbox" checked={policy.enabled} onChange={e => setPolicy({ ...policy, enabled: e.target.checked })} />Enable update prompts</label>
+      <label className="block">Update requirement<select aria-label="Update requirement" className="block w-full border rounded p-2" value={policy.mode} onChange={e => setPolicy({ ...policy, mode: e.target.value })}>
+        <option value="three_skips">Allow 3 skips, then require update</option>
+        <option value="force">Force update immediately</option>
+      </select></label>
+      <p className="text-sm text-gray-500">Forced updates have no Skip button. Changing the mode keeps existing skip counts for this release.</p>
       {(['android', 'ios'] as const).map(platform => <section key={platform} className="border rounded-lg p-4 space-y-3">
         <h4 className="font-semibold">{platform === 'ios' ? 'iOS' : 'Android'}</h4>
         <label className="flex gap-2 items-center"><input type="checkbox" checked={policy[platform].enabled} onChange={e => setPolicy({ ...policy, [platform]: { ...policy[platform], enabled: e.target.checked } })} />Enable for this platform</label>
